@@ -1,0 +1,38 @@
+# Автоматическая сборка Windows-exe без Python на вашем компьютере.
+# Срабатывает приpush в репозиторий и при ручном запуске из Actions.
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:        # ручной запуск из вкладки Actions
+
+jobs:
+  build:
+    runs-on: windows-latest   # виртуальная Windows-машина GitHub со всеми нужами
+
+    steps:
+      - name: Клонируем репозиторий
+        uses: actions/checkout@v4
+
+      - name: Устанавливаем Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Устанавливаем зависимости
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller pynput
+
+      - name: Собираем AutoClickerPro.exe
+        run: |
+          pyinstaller --onefile --windowed --name AutoClickerPro autoclicker.py
+
+      - name: Подписываем версию и выкладываем exe в Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: AutoClicker Pro v1.0
+          allow_updates: true          # при новом запуске обновляет旧文件
+          files: dist/AutoClickerPro.exe
